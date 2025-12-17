@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Things for Tots - E-commerce</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet"/>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', Sans-Serif;
+    }
+    body {
+      min-height: 100vh;
+      background: lightblue;
+      scroll-behavior: smooth;
+      color: #333;
+    }
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 9%;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 99;
+    }
+    .logo {
+      font-size: 25px;
+      color: #333;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .navigation {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-right: auto;
+      margin-left: 20px;
+    }
+    .navigation a {
+      color: #333;
+      text-decoration: none;
+      font-size: 1.1em;
+      margin-right: 30px;
+      position: relative;
+    }
+    .navigation a::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      left: 0;
+      bottom: -6px;
+      background: #e35f26;
+      transform: scaleX(0);
+      transition: 0.5s;
+    }
+    .navigation a:hover::after {
+      transform: scaleX(1);
+    }
+    .btnLogin-popup {
+      margin-right: 20px;
+      padding: 10px 25px;
+      border: 2px solid #e35f26;
+      background: transparent;
+      color: #e35f26;
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    .btnLogin-popup:hover {
+        background: #e35f26;
+        color: white;
+    }
+    #cart-icon{
+      position: relative;
+      display: flex;
+      font-size: 30px;
+      cursor: pointer;
+      color: #333;
+      visibility: hidden;
+    }
+    #cart-icon.active-shop {
+        visibility: visible;
+    }
+    #cart-icon .cart-item-count{
+      position: absolute;
+      top: 0;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      background: #e35f26;
+      border-radius: 50%;
+      font-size: 12px;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+    }
+    section {
+      padding: 120px 9% 50px;
+      min-height: 100vh;
+    }
+    section h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #162938;
+      font-size: 35px;
+    }
+    #about p {
+      max-width: 700px;
+      margin: 0 auto 15px;
+      font-size: 1.1em;
+      line-height: 1.5;
+      text-align: justify;
+    }
+    #services ul {
+      max-width: 700px;
+      margin: 0 auto;
+      list-style: disc;
+      font-size: 1.1em;
+      line-height: 1.5;
+    }
+    #contact p {
+      text-align: center;
+      font-size: 1.1em;
+      line-height: 1.5;
+    }
+    .shop {
+      padding: 100px 9% 30px;
+      background: white;
+      display: none;
+    }
+    .shop.active-shop {
+        display: block;
+    }
+    .shop .section-title {
+        color: #333;
+    }
+    .wrapper {
+      width: 400px;
+      background: white;
+      border: 2px solid #162938;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 30px rgba(0, 0, 0, .5);
+      padding: 40px;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 101;
+      transition: 0.5s;
+    }
+    .wrapper.active-popup {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .wrapper .icon-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 25px;
+      color: #162938;
+      cursor: pointer;
+      background: lightgrey;
+      padding: 5px 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: 0.3s;
+    }
+    .wrapper .icon-close:hover {
+      background: #162938;
+      color: white;
+    }
+    .wrapper h2 {
+        text-align: center;
+        color: #162938;
+    }
+    .input-box {
+      position: relative;
+      margin: 30px 0;
+      border-bottom: 2px solid #162938;
+    }
+    .input-box input {
+      width: 100%;
+      height: 50px;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0 40px 0 5px;
+      font-size: 1em;
+      color: #333;
+    }
+    .input-box input:focus {
+        border: none;
+    }
+    .input-box label {
+      position: absolute;
+      left: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: 0.5s;
+      color: #162938;
+      pointer-events: none;
+    }
+    .input-box input:focus ~ label,
+    .input-box input:not(:placeholder-shown) ~ label,
+    .input-box input:valid ~ label { 
+      top: -5px;
+      font-size: 0.8em;
+    }
+    .input-box i {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      color: #162938;
+    }
+    .btn {
+      width: 100%;
+      height: 45px;
+      background: #162938;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+    }
+    .overlay.active {
+      display: block;
+    }
+    .product-content{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+      gap: 30px;
+    }
+    .product-box .img-box{
+      display: flex;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .img-box img{
+      width: 100%;
+      transition: 0.5s;
+      height: 280px;
+      object-fit: cover;
+    }
+    .img-box:hover img{
+      transform: scale(1.1);
+    }
+    .product-box .product-title{
+      font-size: 20px;
+      margin-top: 10px;
+    }
+    .product-box .price-and-cart{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price-and-cart .price{
+      font-size: 18px;
+      font-weight: 500;
+      color: #e35f26;
+    }
+    .price-and-cart .add-cart{
+      padding: 10px;
+      background: #e35f26;
+      border-radius: 6px;
+      font-size: 20px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    
+    .price-and-cart .add-cart:hover {
+        opacity: 0.8;
+    }
+    .cart{
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 360px;
+      height: 100%;
+      background: white;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+      padding: 65px 20px 40px;
+      z-index: 100;
+      overflow: auto;
+      transition: 0.5s;
+    }
+    .cart.active{
+      right: 0;
+    }
+    .cart-title{
+      text-align: center;
+      font-size: 30px;
+      color: #333;
+    }
+    .cart-box{
+      display: flex;
+      align-items: center;
+      margin-top: 20px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+    }
+    .cart-box img{
+      width: 80px;
+      height: 80px;
+      border-radius: 6px;
+      object-fit: cover;
+      margin-right: 15px;
+    }
+    .cart-detail{
+      display: grid;
+      gap: 5px;
+      margin-right: auto;
+    }
+    .cart-product-title{
+      font-size: 15px;
+      line-height: 1;
+      font-weight: 500;
+    }
+    .cart-price{
+      font-weight: 500;
+      color: #e35f26;
+    }
+    .cart-quantity{
+      display: flex;
+      width: 55px;
+      border: 1px solid #333;
+      border-radius: 6px;
+    }
+    .cart-quantity button{
+      background: transparent;
+      width: 25px;
+      border: none;
+      font-size: 18px; 
+      cursor: pointer;
+    }
+    .cart-quantity .decrement-btn{
+      color: #999;
+    }  
+    .cart-quantity .number{
+      width: 30px;
+      font-weight: 500;
+    }
+    .cart-remove{
+      font-size: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .cart-remove:hover {
+        opacity: 0.7;
+    }
+    .total{
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      border-top: 1px solid #333;
+      margin-top: 20px;
+      padding-top: 15px;
+      font-size: 18px;
+    }
+    .total-price{
+      margin-left: 10px;
+      font-weight: 600;
+      color: #e35f26;
+    }
+    .btn-buy{
+      display: block;
+      padding: 10px 30px;
+      background: #e35f26;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      color: white; 
+      margin: 20px auto 0;
+      cursor: pointer;
+    }
+    #cart-close{
+      position: absolute;
+      top: 20px;
+      right: 15px;
+      font-size: 35px;
+      cursor: pointer;
+    }
+    @media (max-width: 1000px) {
+        header {
+            padding: 20px 5%;
+        }
+        .navigation {
+            margin-left: 10px;
+        }
+        .navigation a {
+            margin-right: 15px;
+        }
+        section {
+            padding-left: 5%;
+            padding-right: 5%;
+        }
+    }
+    @media (max-width: 768px) {
+      header {
+        flex-wrap: wrap;
+        padding: 15px;
+        text-align: center;
+      }
+      .navigation {
+        width: 100%;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      .navigation a,
+      .btnLogin-popup {
+        margin: 5px 10px;
+      }
+      .btnLogin-popup {
+          order: 1;
+          margin-left: 0;
+      }
+      #cart-icon {
+          order: 2;
+      }
+      .logo {
+          order: 3;
+          width: 100%;
+          margin-bottom: 10px;
+      }
+      .wrapper {
+        width: 90%;
+        padding: 30px;
+      }
+      .shop {
+        padding: 150px 5% 30px; 
+      }
+      .product-content{
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 1.3em;
+      }
+      .navigation a {
+        font-size: 0.9em;
+      }
+      .btnLogin-popup {
+        padding: 8px 20px;
+      }
+      .wrapper {
+        padding: 20px;
+      }
+      .input-box input {
+        height: 45px;
+      }
+      .btn {
+        height: 40px;
+        font-size: 0.9em;
+      }
+      .cart{
+        width: 100%;
+      }
+      .product-content{
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .img-box img {
+          height: 200px;
+      }
+      .product-box .product-title {
+          font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <header>
+    <a href="#" class="logo">Things For Tots</a>
+    <nav class="navigation">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+      <a href="#shop" id="shop-nav-link" style="display:none;">Shop</a> </nav>
+    <button id="btnLoginPopup" class="btnLogin-popup">Login</button>
+    
+    <div id="cart-icon">
+      <i class="ri-shopping-bag-line"></i>
+      <span class="cart-item-count"></span>
+    </div>
+  </header>
+
+  <div class="wrapper" id="loginWrapper">
+    <i class='bx bx-x icon-close'></i>
+    <h2>Login</h2>
+
+    <form id="loginForm">
+        <div class="input-box">
+          <input type="email" id="email" required >
+          <label>Email</label>
+          <i class="ri-mail-fill"></i>
+        </div>
+
+        <div class="input-box">
+          <input type="password" id="password" required > 
+          <label>Password</label>
+          <i class="ri-lock-fill"></i>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+    </form>
+  </div>
+  
+  <div class="cart">
+    <h2 class="cart-title">Your Cart</h2>
+    <div class="cart-content">
+      </div>
+    <div class="total">
+      <div class="total-title">Total</div>
+      <div class="total-price">₱0</div>
+    </div>
+    <button class="btn-buy">Buy Now</button>
+    <i class="ri-close-line" id="cart-close"></i>
+  </div>
+
+  <section id="home">
+    <h1>Welcome to Things For Tots</h1>
+    <p style="text-align:center;">
+      Your one-stop shop for toddler and baby essentials. Browse our products and enjoy a quality shopping experience!
+    </p>
+  </section>
+
+  <section id="about">
+    <h1>About Us</h1>
+    <p>
+      Things For Tots is dedicated to providing the best products for babies and toddlers. We focus on quality, safety, and fun. Our mission is to make parenting easier and enjoyable.
+    </p>
+    <p>
+      We offer a wide variety of products including toys, clothing, and educational materials that help develop your child's skills and creativity.
+    </p>
+  </section>
+
+  <section id="services">
+    <h1>Our Services</h1>
+    <ul>
+      <li>Fast and secure online shopping experience</li>
+      <li>Home delivery service within 24-48 hours</li>
+      <li>Gift wrapping and special packaging</li>
+      <li>Customer support to assist you with your orders</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h1>Contact Us</h1>
+    <p>Phone: 09550381423</p>
+    <p>Email: thingsfortots@gmail.com</p>
+  </section>
+  
+  <section class="shop" id="shop">
+    <h1 class="section-title">Shop Products</h1>
+    <div class="product-content">
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo1.jpg" alt="Soft Plush Bear">
+        </div>
+        <h2 class="product-title">Soft Plush Bear</h2>
+        <div class="price-and-cart">
+          <span class="price">₱350</span> <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo2.jpg" alt="Educational Flashcards">
+        </div>
+        <h2 class="product-title">Educational Flashcards</h2>
+        <div class="price-and-cart">
+          <span class="price">₱120</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo3.jpg" alt="Wooden Puzzle">
+        </div>
+        <h2 class="product-title">Wooden Puzzle</h2>
+        <div class="price-and-cart">
+          <span class="price">₱320</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo4.jpg" alt="Toy Cars">
+        </div>
+        <h2 class="product-title">Toy Cars(1 Set)</h2>
+        <div class="price-and-cart">
+          <span class="price">₱250</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo5.jpg" alt="Baby Rattle">
+        </div>
+        <h2 class="product-title">Baby Rattle</h2>
+        <div class="price-and-cart">
+          <span class="price">₱150</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo6.jpg" alt="Baby Shoes">
+        </div>
+        <h2 class="product-title">Baby Shoes (For boys and girls)</h2>
+        <div class="price-and-cart">
+          <span class="price">₱300</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo7.jpg" alt="Coloring Books">
+        </div>
+        <h2 class="product-title">Coloring Books</h2>
+        <div class="price-and-cart">
+          <span class="price">₱30</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+      
+      <div class="product-box">
+        <div class="img-box">
+          <img src="Html photos/images/photo8.jpg" alt="Toddler Tshirts">
+        </div>
+        <h2 class="product-title">Toddler Tshirts</h2>
+        <div class="price-and-cart">
+          <span class="price">₱360</span>
+          <i class="ri-shopping-bag-line add-cart"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const btnPopup = document.getElementById("btnLoginPopup");
+    const wrapper = document.getElementById("loginWrapper");
+    const iconClose = document.querySelector(".icon-close");
+    const overlay = document.getElementById("overlay");
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const shopSection = document.getElementById("shop");
+    const shopNavLink = document.getElementById("shop-nav-link");
+    const cartIcon = document.getElementById("cart-icon");
+
+    btnPopup.onclick = function() {
+      wrapper.classList.add("active-popup");
+      overlay.classList.add("active");
+    };
+
+    const closeLoginPopup = function() {
+      wrapper.classList.remove("active-popup");
+      overlay.classList.remove("active");
+    };
+    iconClose.onclick = closeLoginPopup;
+    overlay.onclick = closeLoginPopup;
+    
+    loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        
+        const email = emailInput.value;
+        const password = passwordInput.value;
+        
+        const validEmail = "user@gmail.com";
+        const validPassword = "user123";
+        
+        if (email === validEmail && password === validPassword) {
+            alert("Login Successful! Welcome to the Shop.");
+            closeLoginPopup();
+            
+            shopSection.classList.add("active-shop");
+            shopNavLink.style.display = 'block';
+            cartIcon.classList.add("active-shop");
+            
+            btnPopup.textContent = "Logout";
+            btnPopup.id = "btnLogout";
+            
+            document.getElementById("btnLogout").onclick = handleLogout;
+            
+            setTimeout(() => {
+                document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+
+        } else {
+            alert("Login Failed. Please check your Email and Password.");
+        }
+    });
+   
+    const handleLogout = function() {
+        alert("Logged out successfully.");
+        
+        shopSection.classList.remove("active-shop");
+        shopNavLink.style.display = 'none';
+        cartIcon.classList.remove("active-shop");
+        
+        const btnLogout = document.getElementById("btnLogout");
+        btnLogout.textContent = "Login";
+        btnLogout.id = "btnLoginPopup";
+        
+        document.getElementById("btnLoginPopup").onclick = function() {
+            wrapper.classList.add("active-popup");
+            overlay.classList.add("active");
+        };
+        
+        cartContent.innerHTML = '';
+        cartItemCount = 0;
+        updateCartCount(0);
+        updateTotalPrice();
+        
+        document.getElementById('home').scrollIntoView({ behavior: 'smooth' });
+    };
+    
+    document.getElementById("btnLoginPopup").onclick = function() {
+      wrapper.classList.add("active-popup");
+      overlay.classList.add("active");
+    };
+
+
+    
+    const cart = document.querySelector(".cart");
+    const cartClose = document.querySelector("#cart-close");
+    const cartContent = document.querySelector(".cart-content");
+
+    cartIcon.addEventListener("click", () => {
+        if (shopSection.classList.contains("active-shop")) {
+            cart.classList.add("active");
+        } else {
+            alert("Please log in to view your cart and start shopping.");
+        }
+    });
+    
+    cartClose.addEventListener("click", () => cart.classList.remove("active"));
+    
+    const addCartButtons = document.querySelectorAll(".add-cart");
+    addCartButtons.forEach(button => {
+        button.addEventListener("click", event => {
+            if (!shopSection.classList.contains("active-shop")) {
+                 alert("Please log in to add items to your cart.");
+                 return;
+            }
+            const productBox = event.target.closest(".product-box");
+            addToCart(productBox);
+        });
+    });
+    
+    const addToCart = productBox => {
+      const productImgSrc = productBox.querySelector("img").src;
+      const productTitle = productBox.querySelector(".product-title").textContent;
+      const productPrice = productBox.querySelector(".price").textContent;
+      
+      const cartItems = cartContent.querySelectorAll(".cart-product-title");
+      for(let item of cartItems){
+        if(item.textContent === productTitle){
+          alert("This item is already in the cart. Adjust quantity in the cart sidebar.");
+          return;
+        }
+      }
+      
+      const cartBox = document.createElement("div");
+      cartBox.classList.add("cart-box");
+      cartBox.innerHTML = `
+        <img src="${productImgSrc}" class="cart-img">
+        <div class="cart-detail">
+          <h2 class="cart-product-title">${productTitle}</h2>
+          <span class="cart-price">${productPrice}</span>
+          <div class="cart-quantity">
+            <button class="decrement-btn">-</button>
+            <span class="number">1</span>
+            <button class="increment-btn">+</button>
+          </div>
+        </div>
+        <i class="ri-delete-bin-line cart-remove"></i>
+      `;
+      cartContent.appendChild(cartBox);
+      
+      cartBox.querySelector(".cart-remove").addEventListener("click", () => {
+        cartBox.remove();
+        updateCartCount(-1);
+        updateTotalPrice();
+      });
+      
+      cartBox.querySelector(".cart-quantity").addEventListener("click", event => {
+        const numberElement = cartBox.querySelector(".number");
+        const decrementButton = cartBox.querySelector(".decrement-btn");
+        let quantity = parseInt(numberElement.textContent);
+        
+        if (event.target.classList.contains("decrement-btn") && quantity > 1) {
+          quantity --;
+        } else if(event.target.classList.contains("increment-btn")) {
+          quantity ++;
+        }
+        
+        numberElement.textContent = quantity;
+        
+        decrementButton.style.color = (quantity === 1) ? "#999" : "#333";
+
+        updateTotalPrice();
+      });
+      
+      updateCartCount(1);
+      updateTotalPrice();
+    };
+    
+    const updateTotalPrice = () => {
+      const totalPriceElement = document.querySelector(".total-price");
+      const cartBoxes = cartContent.querySelectorAll(".cart-box");
+      let total = 0;
+      cartBoxes.forEach(cartBox => {
+        const priceElement = cartBox.querySelector(".cart-price");
+        const quantityElement = cartBox.querySelector(".number");
+        const price = parseFloat(priceElement.textContent.replace("₱",""));
+        const quantity = parseInt(quantityElement.textContent);
+        total += price * quantity;
+      });
+      totalPriceElement.textContent = `₱${total.toFixed(2)}`;
+    };
+    
+    let cartItemCount = 0;
+    const updateCartCount = change => {
+      const cartItemCountBadge = document.querySelector(".cart-item-count");
+      cartItemCount += change;
+      if (cartItemCount > 0) {
+        cartItemCountBadge.style.visibility = "visible";
+        cartItemCountBadge.textContent = cartItemCount;
+      } else {
+        cartItemCountBadge.style.visibility = "hidden";
+        cartItemCountBadge.textContent = "";
+      }
+    };
+    
+    const buyNowButton = document.querySelector(".btn-buy");
+    buyNowButton.addEventListener("click", () => {
+      const cartBoxes = cartContent.querySelectorAll(".cart-box");
+      if (cartBoxes.length === 0) {
+        alert("Your cart is empty. Please add items to your cart before buying.");
+        return;
+      }
+      
+      cartBoxes.forEach(cartBox => cartBox.remove());
+      
+      cartItemCount = 0;
+      updateCartCount(0);
+      updateTotalPrice();
+      
+      alert("Thank you for purchasing our products! Your order has been placed.");
+      cart.classList.remove("active");
+    });
+  </script>
+</body>
+</html>
